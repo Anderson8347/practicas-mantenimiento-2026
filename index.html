@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prácticas Iniciales 2026 · Mantenimiento de Computadoras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #10151b;
+    --bg-panel: #171f27;
+    --panel-border: #2b3945;
+    --panel-border-hover: #3fddc4;
+    --text: #e7ecf0;
+    --muted: #8a97a3;
+    --teal: #3fddc4;
+    --amber: #f5a65a;
+    --trace: rgba(63,221,196,0.08);
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* faint circuit-trace backdrop */
+  body::before{
+    content:"";
+    position: fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:
+      linear-gradient(var(--trace) 1px, transparent 1px),
+      linear-gradient(90deg, var(--trace) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 40%, transparent 85%);
+    z-index:0;
+  }
+
+  .wrap{ position:relative; z-index:1; max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .topbar .id{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .status{
+    display:flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    text-transform: uppercase;
+  }
+  .status .dot{
+    width:7px; height:7px; border-radius:50%;
+    background: var(--teal);
+    box-shadow: 0 0 0 3px rgba(63,221,196,0.15);
+    animation: blink 2.4s ease-in-out infinite;
+  }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding: 72px 0 40px;
+    border-bottom: 1px dashed var(--panel-border);
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--amber);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin: 0 0 18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width: 22px; height:1px; background: var(--amber);
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(2.4rem, 6vw, 4.4rem);
+    line-height: 1.02;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  h1 .year{
+    color: var(--teal);
+    -webkit-text-stroke: 1px var(--teal);
+    color: transparent;
+  }
+  .subtitle{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+    color: var(--muted);
+    margin: 10px 0 0;
+    font-weight: 500;
+  }
+
+  /* ---------- section labels ---------- */
+  .section-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display:flex; align-items:center; gap:10px;
+    margin: 56px 0 18px;
+  }
+  .section-label b{ color: var(--text); font-weight:600; }
+  .section-label::after{
+    content:"";
+    flex:1; height:1px;
+    background: var(--panel-border);
+  }
+
+  /* ---------- screw-corner panel ---------- */
+  .panel{
+    position: relative;
+    background: var(--bg-panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 28px;
+    transition: border-color .25s ease, transform .25s ease;
+  }
+  .panel:hover{ border-color: var(--panel-border-hover); }
+  .screw{
+    position:absolute;
+    width: 9px; height:9px;
+    border-radius:50%;
+    background: #232e37;
+    border: 1px solid var(--panel-border);
+    z-index: 2;
+  }
+  .screw::after{
+    content:"";
+    position:absolute; top:50%; left:1px; right:1px;
+    height:1px; background: #4a5964;
+    transform: translateY(-50%) rotate(28deg);
+  }
+  .screw.tl{ top:10px; left:10px; }
+  .screw.tr{ top:10px; right:10px; }
+  .screw.bl{ bottom:10px; left:10px; }
+  .screw.br{ bottom:10px; right:10px; }
+
+  /* ---------- video panel ---------- */
+  .video-panel{ margin-bottom: 8px; }
+  .video-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: 3px;
+    border: 1px solid var(--panel-border);
+    background: #0c1116;
+  }
+  .video-container iframe {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: 0;
+  }
+  .caption{
+    display:flex; justify-content:space-between;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 14px;
+    letter-spacing: 0.04em;
+  }
+  .caption span:last-child{ color: var(--teal); }
+
+  /* ---------- resource cards & previews ---------- */
+  .resources{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 64px;
+    align-items: stretch;
+  }
+  @media (max-width: 768px){ .resources{ grid-template-columns: 1fr; } }
+
+  .resource {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .resource h3{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 1.3rem;
+    margin: 14px 0 6px;
+  }
+  .resource p{
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin: 0 0 16px;
+  }
+  .icon{
+    width: 38px; height:38px;
+    border: 1.5px solid var(--panel-border-hover);
+    border-radius: 6px;
+    display:flex; align-items:center; justify-content:center;
+    color: var(--teal);
+  }
+  .icon svg{ width:20px; height:20px; }
+
+  .preview-box {
+    width: 100%;
+    height: 270px;
+    border-radius: 4px;
+    border: 1px solid var(--panel-border);
+    background: #0c1116;
+    margin-bottom: 20px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .preview-box iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  .preview-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .btn{
+    margin-top: auto; 
+    display:inline-flex; 
+    align-items:center; 
+    justify-content: center;
+    gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--teal);
+    border:none;
+    padding: 11px 18px;
+    border-radius: 3px;
+    text-decoration:none;
+    font-weight: 600;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{ transform: translateY(-1px); box-shadow: 0 6px 18px rgba(63,221,196,0.25); }
+  .btn.ghost{
+    background: transparent;
+    color: var(--amber);
+    border: 1px solid var(--amber);
+  }
+  .btn.ghost:hover{ box-shadow: 0 6px 18px rgba(245,166,90,0.2); }
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top: 1px solid var(--panel-border);
+    padding: 26px 0 40px;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .status .dot{ animation: none; }
+  }
+
+  :focus-visible{
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="id">MOD // PRÁCTICAS-INICIALES</div>
+    <div class="status"><span class="dot"></span> Módulo en línea</div>
+  </div>
+
+  <div class="hero">
+    <p class="eyebrow">Ingeniería en Ciencias y Sistemas</p>
+    <h1>Prácticas Iniciales <span class="year">2026</span></h1>
+    <p class="subtitle">Guía de mantenimiento de computadoras — video, manual técnico y material de apoyo.</p>
+  </div>
+
+  <!-- 01. SECCIÓN DE VIDEO -->
+  <div class="section-label"><b>01</b> Video introductorio</div>
+  <div class="panel video-panel">
+    <span class="screw tl"></span><span class="screw tr"></span>
+    <span class="screw bl"></span><span class="screw br"></span>
+    <div class="video-container">
+      <iframe 
+        src="https://www.youtube.com/embed/x3CduD_XD-Q" 
+        title="Video de mantenimiento de computadoras" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+        allowfullscreen>
+      </iframe>
+    </div>
+    <div class="caption">
+      <span>Plataforma: YouTube</span>
+      <span>Estado: Disponible</span>
+    </div>
+  </div>
+
+  <!-- 02. SECCIÓN DE RECURSOS DESCARGABLES -->
+  <div class="section-label"><b>02</b> Recursos e Impresos</div>
+  <div class="resources">
+
+    <!-- MANUAL TÉCNICO -->
+    <div class="panel resource">
+      <span class="screw tl"></span><span class="screw tr"></span>
+      <span class="screw bl"></span><span class="screw br"></span>
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="1.5"/><line x1="7.5" y1="7.5" x2="16.5" y2="7.5"/><line x1="7.5" y1="11.5" x2="16.5" y2="11.5"/><line x1="7.5" y1="15.5" x2="13" y2="15.5"/></svg>
+      </div>
+      <h3>Manual técnico</h3>
+      <p>Procedimientos, diagnóstico y pasos de mantenimiento preventivo y correctivo.</p>
+      
+      <div class="preview-box">
+        <iframe src="https://drive.google.com/file/d/1TsMBKvNG8kCpC15i2rfWb4PQdXYItC0F/preview" allow="autoplay"></iframe>
+      </div>
+
+      <a class="btn" href="https://drive.google.com/file/d/1TsMBKvNG8kCpC15i2rfWb4PQdXYItC0F/view?usp=sharing" target="_blank">Abrir/Descargar PDF</a>
+    </div>
+
+    <!-- TRIFOLETA -->
+    <div class="panel resource">
+      <span class="screw tl"></span><span class="screw tr"></span>
+      <span class="screw bl"></span><span class="screw br"></span>
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v18M4 3h16v18H4z"/></svg>
+      </div>
+      <h3>Trifoleta</h3>
+      <p>Resumen ilustrado con los puntos clave para consulta rápida.</p>
+      
+      <div class="preview-box">
+        <iframe src="https://drive.google.com/file/d/1BpUv_WhZp7L9LS-CQ5iV6D1puCMI-EwY/preview" allow="autoplay"></iframe>
+      </div>
+
+      <a class="btn ghost" href="https://drive.google.com/file/d/1BpUv_WhZp7L9LS-CQ5iV6D1puCMI-EwY/view?usp=sharing" target="_blank">Abrir/Descargar Trifoleta</a>
+    </div>
+
+  </div>
+
+  <footer>
+    <span>Prácticas Iniciales · Ingeniería en Ciencias y Sistemas</span>
+    <span>© 2026</span>
+  </footer>
+
+</div>
+</body>
+</html>
